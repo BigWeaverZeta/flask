@@ -1,0 +1,55 @@
+schemaVersion: 2.2.0
+metadata:
+  name: flask
+  version: 3.2.0-dev
+  description: Flask web framework development environment
+components:
+  - name: python
+    container:
+      image: ghcr.io/astral-sh/uv:python3.11-bookworm
+      memoryLimit: 2Gi
+      sourceMapping: /ramdisk/app/flask
+      mountSources: true
+      endpoints:
+        - name: flask-dev
+          targetPort: 5000
+          protocol: http
+commands:
+  - id: install-system-deps
+    exec:
+      component: python
+      commandLine: apt-get update && apt-get install -y git findutils grep curl wget
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+        isDefault: false
+  - id: install
+    exec:
+      component: python
+      commandLine: uv sync --locked
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+        isDefault: true
+  - id: build
+    exec:
+      component: python
+      commandLine: uv build
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+  - id: test
+    exec:
+      component: python
+      commandLine: uv run pytest -v
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: test
+        isDefault: true
+  - id: type-check-mypy
+    exec:
+      component: python
+      commandLine: uv run mypy
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: test

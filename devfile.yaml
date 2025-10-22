@@ -1,0 +1,75 @@
+schemaVersion: 2.2.0
+metadata:
+  name: flask-framework
+  version: 1.0.0
+  description: Flask web framework development environment with Python 3.10+, uv package manager, pytest testing, and type checking
+components:
+  - name: python
+    container:
+      image: python:3.11
+      memoryLimit: 2Gi
+      sourceMapping: /ramdisk/app/flask
+      mountSources: true
+      endpoints:
+        - name: flask-dev
+          targetPort: 5000
+          protocol: http
+commands:
+  - id: install-system-deps
+    exec:
+      component: python
+      commandLine: apt-get update && apt-get install -y git findutils grep curl wget ca-certificates
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+        isDefault: true
+  - id: install-uv
+    exec:
+      component: python
+      commandLine: wget --no-check-certificate -qO- https://github.com/astral-sh/uv/releases/download/0.9.5/uv-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp && mv /tmp/uv-x86_64-unknown-linux-gnu/uv /usr/local/bin/ && chmod +x /usr/local/bin/uv
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+  - id: sync-dependencies
+    exec:
+      component: python
+      commandLine: uv sync --locked
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+  - id: install-editable
+    exec:
+      component: python
+      commandLine: uv pip install -e .
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build
+  - id: test
+    exec:
+      component: python
+      commandLine: uv run pytest -v --tb=short
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: test
+        isDefault: true
+  - id: test-short
+    exec:
+      component: python
+      commandLine: uv run pytest --tb=short
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: test
+  - id: type-check-mypy
+    exec:
+      component: python
+      commandLine: uv run mypy
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: test
+  - id: build
+    exec:
+      component: python
+      commandLine: uv build
+      workingDir: /ramdisk/app/flask
+      group:
+        kind: build

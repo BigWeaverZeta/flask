@@ -42,6 +42,62 @@ donate today].
 
 [please donate today]: https://palletsprojects.com/donate
 
+## Frequently Asked Questions
+
+### Is Flask suitable for large applications?
+
+Yes. "Micro" means Flask keeps the core simple but extensible, not that
+your application must be small. Flask is designed to scale up to complex
+applications. It doesn't include things like database abstraction or form
+validation by default, but supports extensions that add such functionality.
+This gives you the flexibility to choose the tools that work best for your
+project.
+
+### When should I use Flask vs other frameworks?
+
+Use Flask when you want flexibility and control over your application's
+architecture. Flask is ideal when you prefer to select your own components
+rather than use a full-stack framework with many built-in features. If you
+need a batteries-included framework with an ORM, admin interface, and
+opinionated structure, consider Django. For async-first applications or
+WebSocket support, consider Quart or FastAPI.
+
+### How do I deploy Flask to production?
+
+Never use `flask run` in production. The development server is not designed
+to be secure, stable, or efficient. Use a production WSGI server such as
+Gunicorn (Linux), Waitress (Windows), or uWSGI. It's also recommended to
+use a reverse proxy like Nginx or Apache in front of your WSGI server.
+Popular hosting options include PythonAnywhere, Google Cloud Run, AWS
+Elastic Beanstalk, and Microsoft Azure.
+
+### Do I need to learn WSGI, Werkzeug, and Jinja?
+
+Not to get started. Flask abstracts these underlying libraries so you can
+build applications without deep knowledge of them. However, understanding
+the basics can help you use Flask more effectively. WSGI is the Python web
+server standard, Werkzeug provides request/response handling, and Jinja is
+the templating engine.
+
+### Where can I find Flask extensions?
+
+Search [PyPI] for packages tagged with "Framework :: Flask". Extensions
+typically follow the naming pattern "Flask-Something" and use the
+`init_app()` pattern. Popular extensions include Flask-SQLAlchemy
+(database), Flask-WTF (forms), and Flask-Login (authentication). The
+Flask community maintains many extensions for common functionality.
+
+[PyPI]: https://pypi.org/search/?c=Framework+%3A%3A+Flask
+
+### Does Flask support async/await?
+
+Yes, Flask 2.0+ supports async views, error handlers, and other functions.
+However, Flask is WSGI-based (synchronous by default), so async functions
+still run in a single worker thread per request. Async support is useful
+for concurrent I/O-bound tasks but doesn't inherently make your application
+faster. For async-first applications, consider Quart, which reimplements
+Flask's API using ASGI.
+
 ## Contributing
 
 See our [detailed contributing documentation][contrib] for many ways to
